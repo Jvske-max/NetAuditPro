@@ -1,0 +1,20 @@
+schema_version: "1.0"
+mode: hybrid
+strict_tdd: true
+project:
+  name: "NetAudit Pro"
+  version: "2.0"
+  stack: "Python 3.13 / Tkinter / SQLite3 (Zero-Dependencies)"
+testing:
+  runner: "python3 -m unittest discover -s tests -p \"test_*.py\""
+  framework: "unittest"
+  capabilities:
+    unit: true
+    integration: true
+    e2e: false
+  coverage:
+    available: false
+    command: "coverage run -m unittest discover"
+  linter: "python3 -m py_compile"
+  type_checker: "typing (PEP 484)"
+  formatter: "PEP 8"

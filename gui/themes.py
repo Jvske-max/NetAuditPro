@@ -1,0 +1,11 @@
+# Paleta de colores globales
+BG_COLOR = "#060b16"
+PANEL_COLOR = "#0d1525"
+BORDER_COLOR = "#1a2235"
+ACCENT_GREEN = "#00ff88"
+ACCENT_BLUE = "#00b4d8"
+ACCENT_RED = "#ff6b6b"
+ACCENT_YELLOW = "#ffc145"
+TEXT_MAIN = "#e2e8f0"
+TEXT_MUTED = "#6b7280"
+TERM_BG = "#0a1020"

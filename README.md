@@ -1,112 +1,112 @@
 # 🛡️ NetAudit Pro
 
 [![Python](https://img.shields.io/badge/Python-3.8%2B%20%7C%203.13-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
-[![Zero-Dependencies](https://img.shields.io/badge/Dependencies-Zero%20(Pure%20StdLib)-brightgreen?style=flat)](https://docs.python.org/3/library/)
+[![Zero-Dependencies](https://img.shields.io/badge/Dependencias-Zero%20(Pure%20StdLib)-brightgreen?style=flat)](https://docs.python.org/3/library/)
 [![Testing](https://img.shields.io/badge/Tests-TDD%20%2F%20Unittest-blue?style=flat&logo=pytest&logoColor=white)](tests/)
-[![Security](https://img.shields.io/badge/Security-XSS--Safe%20%26%20Defensive-red?style=flat)](#-security--defensive-design)
-[![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey?style=flat)](#-quickstart)
+[![Seguridad](https://img.shields.io/badge/Seguridad-Anti--XSS%20%26%20Defensiva-red?style=flat)](#-seguridad-y-diseño-defensivo)
+[![Plataforma](https://img.shields.io/badge/Plataforma-Linux%20%7C%20Windows%20%7C%20macOS-lightgrey?style=flat)](#-inicio-rápido)
 
-> **Lightweight, multi-threaded network security auditing, banner grabbing, and vulnerability assessment desktop application built strictly on the Python Standard Library.**
-
----
-
-## 📌 Executive Summary
-
-**NetAudit Pro** is an open-source auditing tool engineered for infrastructure engineers, security auditors, and system administrators. Adhering to a strict **Zero-Dependencies** philosophy, it operates without third-party packages (no `pip install` required) by leveraging pure Python standard library capabilities for TCP socket handshakes, multi-threaded worker pools, relational SQLite state tracking, and sanitized HTML/JSON report synthesis.
+> **Herramienta de auditoría de seguridad de red, escaneo concurrente de puertos, banner grabbing inteligente y detección de vulnerabilidades, construida estrictamente sobre la biblioteca estándar de Python (Zero-Dependencies).**
 
 ---
 
-## 🚀 Key Architectural Highlights
+## 📌 Resumen Ejecutivo
 
-* **Pure TCP Handshake Scanning (`core/scanner.py`):** Uses non-blocking socket handshakes (`connect_ex`) to sweep ports rapidly with sub-second timeouts and connection recycling.
-* **Socket Recycling & Banner Grabbing (`core/banner.py`):** Reuses the established 3-way handshake socket for immediate banner extraction, avoiding redundant recon traffic and reducing IDS/IPS footprint.
-* **Smart Protocol Probing:** Passively listens for protocol greetings (FTP, SSH, SMTP) and falls back to proactive HTTP `HEAD / HTTP/1.1\r\n\r\n` probes for silent web services.
-* **CVE & Risk Assessment Engine (`core/vuln_db.py`):** Evaluates service banners and port heuristics against an embedded knowledge base of known vulnerabilities, zero-days, backdoors, and outdated software versions.
-* **OSINT Geolocation with RFC 1918 Bypass (`core/geo.py`):** Enriches public target IPs with `ip-api.com` intelligence while instantly filtering out private and loopback subnets (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.1`) via `ipaddress`.
-* **Stateful Audit Drift Detection (`db/history.py`):** SQLite persistence engine that performs set differences across historical scans to pinpoint newly opened (`↑`) or closed (`↓`) ports.
-* **Defensive Reporting Engine (`core/reporter.py`):** Generates structured TXT, JSON, and cyber-themed HTML audit reports with strict `html.escape` sanitization to prevent Stored XSS from malicious service banners.
-* **Thread-Safe Tkinter GUI (`gui/`):** Multi-threaded asynchronous scanning using `ThreadPoolExecutor(max_workers=150)` with UI thread marshalling via `root.after()` to ensure zero UI freezes.
+**NetAudit Pro** es una solución de auditoría y análisis de superficie de ataque diseñada para ingenieros de infraestructura, analistas de ciberseguridad y administradores de sistemas. Siguiendo una estricta filosofía **Zero-Dependencies**, opera sin librerías de terceros (no requiere `pip install`) aprovechando las capacidades nativas del lenguaje para la gestión de sockets TCP a bajo nivel, procesamiento concurrente mediante pools de hilos, persistencia relacional con SQLite y generación de reportes sanitizados contra ataques de inyección.
 
 ---
 
-## 🏗️ Architecture & Component Flow
+## 🚀 Aspectos Técnicos Destacados
+
+* **Escaneo TCP de 3 Vías (`core/scanner.py`):** Realiza comprobaciones directas mediante sockets TCP (`connect_ex`) con timeouts de submilisegundos y reutilización de conexiones activas.
+* **Reciclaje de Sockets y Banner Grabbing (`core/banner.py`):** Reutiliza la conexión del handshake TCP ya establecida para extraer el banner del servicio al instante, evitando reconexiones innecesarias y reduciendo la huella de tráfico en sistemas IDS/IPS.
+* **Sondeo Inteligente de Protocolos:** Escucha pasivamente banners de bienvenida (FTP, SSH, SMTP) y ejecuta un fallback activo con peticiones `HEAD / HTTP/1.1\r\n\r\n` para forzar la respuesta de servidores web silenciosos.
+* **Motor de Firmas y Evaluación de Riesgos CVE (`core/vuln_db.py`):** Cruza los banners obtenidos con una base de conocimiento curada para detectar servicios obsoletos, puertas traseras y configuraciones vulnerables conocidas.
+* **Geolocalización OSINT con Filtrado RFC 1918 (`core/geo.py`):** Enriquece objetivos públicos mediante la API de `ip-api.com` e implementa detección previa de subredes privadas y loopback (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.1`) con `ipaddress` para evitar consultas externas innecesarias.
+* **Detección de Deriva en Auditorías (*Stateful Diff*) (`db/history.py`):** Motor de base de datos relacional (SQLite) que calcula diferencias de conjuntos entre escaneos sucesivos para identificar puertos recién abiertos (`↑`) o cerrados (`↓`).
+* **Generación Segura de Reportes (`core/reporter.py`):** Exporta evidencias en HTML con temática cyber, JSON estructurado y TXT plano, aplicando sanitización estricta (`html.escape`) para mitigar vulnerabilidades de *Stored XSS* provenientes de banners maliciosos.
+* **Interfaz Gráfica Concurrente y Segura (`gui/`):** GUI moderna desarrollada con `Tkinter` puro que delega el escaneo a un `ThreadPoolExecutor(max_workers=150)` y sincroniza la interfaz mediante `root.after()` para evitar bloqueos del hilo principal.
+
+---
+
+## 🏗️ Arquitectura y Flujo de Componentes
 
 ```mermaid
 graph TD
-    UI[🖥️ Tkinter GUI Controller\n<i>gui/main_window.py</i>] -->|Dispatches Scan Thread| POOL[⚡ ThreadPoolExecutor - 150 Workers]
+    UI[🖥️ Interfaz Tkinter\n<i>gui/main_window.py</i>] -->|Despacha Hilo de Escaneo| POOL[⚡ ThreadPoolExecutor - 150 Workers]
     
-    subgraph Core Engine [Core Network & Analysis Layer]
-        POOL -->|TCP 3-Way Handshake| SCAN[🔌 Socket Scanner\n<i>core/scanner.py</i>]
-        SCAN -->|Recycled Socket| BANNER[🏷️ Banner Grabber & HTTP Probe\n<i>core/banner.py</i>]
-        BANNER -->|Banner & Port Data| VULN[⚠️ CVE & Vuln Matcher\n<i>core/vuln_db.py</i>]
-        POOL -->|Target IP| GEO[🌍 OSINT Geo & RFC 1918 Filter\n<i>core/geo.py</i>]
+    subgraph Core Engine [Capa de Red y Análisis]
+        POOL -->|Handshake TCP| SCAN[🔌 Escáner de Sockets\n<i>core/scanner.py</i>]
+        SCAN -->|Socket Reutilizado| BANNER[🏷️ Banner Grabber & Sonda HTTP\n<i>core/banner.py</i>]
+        BANNER -->|Datos de Banner y Puerto| VULN[⚠️ Matcher de CVEs y Firmas\n<i>core/vuln_db.py</i>]
+        POOL -->|IP Objetivo| GEO[🌍 Geolocalización OSINT & Filtro RFC 1918\n<i>core/geo.py</i>]
     end
     
-    subgraph Persistence & Reporting [Data Layer]
-        VULN --> DB[(💾 SQLite Database\n<i>db/history.py</i>)]
+    subgraph Persistencia y Reportes [Capa de Datos]
+        VULN --> DB[(💾 Base de Datos SQLite\n<i>db/history.py</i>)]
         GEO --> DB
-        DB -->|Diff Engine: New vs Closed Ports| DIFF[📊 Historical Audit Drift]
-        VULN --> REP[📑 XSS-Safe Multi-Format Reporter\n<i>core/reporter.py</i>]
+        DB -->|Cálculo de Deriva: Nuevos vs Cerrados| DIFF[📊 Análisis Diferencial de Puertos]
+        VULN --> REP[📑 Generador Multi-Formato Anti-XSS\n<i>core/reporter.py</i>]
         GEO --> REP
     end
 
-    REP --> OUT[📄 HTML / JSON / TXT Reports]
+    REP --> OUT[📄 Reportes HTML / JSON / TXT]
     DIFF --> UI
-    SCAN -->|Progress via root.after| UI
+    SCAN -->|Progreso vía root.after| UI
 ```
 
 ---
 
-## 📁 Repository Structure
+## 📁 Estructura del Repositorio
 
 ```text
 netaudit/
-├── core/                   # Core networking, analysis, and reporting engines
-│   ├── banner.py           # Passive/active banner grabbing and HTTP probing
-│   ├── geo.py              # OSINT IP geolocation with private IP filtering
-│   ├── reporter.py         # Multi-format report synthesis with HTML escaping
-│   ├── scanner.py          # Multi-threaded TCP socket scanning engine
-│   └── vuln_db.py          # CVE heuristics, known vulnerabilities, and risk scoring
-├── db/                     # Relational persistence & differential audit engine
-│   └── history.py          # SQLite schema, scan history, and port diffing
-├── gui/                    # Presentation layer (Tkinter)
-│   ├── main_window.py      # Main application window, worker threads, and event loops
-│   ├── themes.py           # Cyber-themed palette and color styling
-│   └── widgets.py          # Reusable stat cards and custom UI elements
-├── tests/                  # Automated unit test suite (Strict TDD)
+├── core/                   # Capa de red, lógica de análisis y reportes
+│   ├── banner.py           # Extracción pasiva/activa de banners y sondas HTTP
+│   ├── geo.py              # Geolocalización OSINT con filtro de IPs privadas
+│   ├── reporter.py         # Síntesis de reportes con sanitización HTML
+│   ├── scanner.py          # Motor concurrente de escaneo TCP por socket
+│   └── vuln_db.py          # Base de conocimiento de vulnerabilidades y criticidad
+├── db/                     # Persistencia relacional y motor de diffs
+│   └── history.py          # Esquema SQLite, histórico de escaneos y análisis diferencial
+├── gui/                    # Capa de presentación visual (Tkinter)
+│   ├── main_window.py      # Ventana principal, control de workers y despacho a UI
+│   ├── themes.py           # Paleta de colores y estilos visuales
+│   └── widgets.py          # Componentes reutilizables y tarjetas métricas
+├── tests/                  # Suite de pruebas automatizadas (Strict TDD)
 │   ├── __init__.py
-│   └── test_geo.py         # RFC 1918, loopback, and OSINT resolution unit tests
-├── main.py                 # Application bootstrap entry point
-├── README.md               # Documentation and technical specifications
-└── .gitignore              # Bytecode, cache, and artifact exclusions
+│   └── test_geo.py         # Pruebas unitarias para RFC 1918, loopback y OSINT
+├── main.py                 # Punto de entrada de la aplicación
+├── README.md               # Documentación y especificaciones técnicas
+└── .gitignore              # Exclusión de bytecode, temporales y bases de datos locales
 ```
 
 ---
 
-## ⚡ Quickstart
+## ⚡ Inicio Rápido
 
-### Prerequisites
-* **Python 3.8+** (Tested on Python 3.13)
-* No external pip packages required.
+### Requisitos Previos
+* **Python 3.8+** (Probado y validado en Python 3.13)
+* No requiere instalación de paquetes externos mediante `pip`.
 
-### Running the Application
+### Ejecución de la Aplicación
 
 ```bash
-# Clone the repository
+# 1. Clonar el repositorio
 git clone https://github.com/Jvske-max/NetAuditPro.git
 cd NetAuditPro
 
-# Launch NetAudit Pro
+# 2. Ejecutar la aplicación
 python3 main.py
 ```
 
 ---
 
-## 🧪 Automated Testing (TDD)
+## 🧪 Pruebas Automatizadas (TDD)
 
-The project follows a **Strict Test-Driven Development (TDD)** methodology using the standard Python `unittest` framework.
+El proyecto sigue una metodología de desarrollo guiado por pruebas (**Test-Driven Development - TDD**) utilizando el framework nativo `unittest`.
 
-Execute the test suite with:
+Para ejecutar toda la suite de pruebas:
 
 ```bash
 python3 -m unittest discover -s tests -p "test_*.py" -v
@@ -114,14 +114,14 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 
 ---
 
-## 🔒 Security & Defensive Design
+## 🔒 Seguridad y Diseño Defensivo
 
-1. **Stored XSS Mitigation:** Banner grabs from untrusted external systems are treated as tainted input. `core/reporter.py` uses `html.escape()` before rendering HTML report tables.
-2. **Resource Throttling & Fast Timeouts:** Connection attempts use explicit 0.5s timeouts and 3.0s API timeouts to prevent socket exhaustion and hangs.
-3. **Database Integrity:** Transactions in `db/history.py` utilize scoped context managers to maintain atomic database states and prevent thread collisions.
+1. **Mitigación de Stored XSS:** Cualquier banner recolectado de la red se trata como entrada no confiable (*tainted input*). `core/reporter.py` aplica `html.escape()` previo a la renderización en las tablas HTML.
+2. **Control de Recursos y Timeouts Estrictos:** Conexiones socket limitadas a 0.5s y llamadas a la API limitadas a 3.0s para evitar agotamiento de descriptores de archivos (*FD exhaustion*) y bloqueos.
+3. **Integridad Transaccional:** Las consultas en `db/history.py` utilizan gestores de contexto (`with sqlite3.connect(...)`) para garantizar atomicidad y prevenir condiciones de carrera entre hilos.
 
 ---
 
-## 📜 License
+## 📜 Licencia
 
-Distributed under the **MIT License**. See `LICENSE` for more information.
+Distribuido bajo la Licencia **MIT**. Consulte el archivo `LICENSE` para más información.
